@@ -1,4 +1,12 @@
 _subdirectory: template
+# The version tested in CI (nixpkgs-unstable)
+_min_copier_version: "9.17.1"
+# Files the generated project owns. Copier leaves them alone on update once they exist.
+_skip_if_exists:
+  - README.md
+  - LICENSE
+  - CLAUDE.md
+  - docs/decisions.md
 
 project_name:
   type: str

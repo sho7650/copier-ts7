@@ -28,3 +28,13 @@ load test_helper
 
   [ "$(json_value package.json .author)" = 'Jane "JD" Doe' ]
 }
+
+@test ".copier-answers.yml records the answers so updates do not ask again" {
+  generate --data project_name=my-app --data description="An app" --data author_name="Jane Doe"
+
+  local answers="${APP}/.copier-answers.yml"
+  grep -qxF "project_name: my-app" "${answers}"
+  grep -qxF "description: An app" "${answers}"
+  grep -qxF "author_name: Jane Doe" "${answers}"
+  grep -qxF "_src_path: ${REPO_ROOT}" "${answers}"
+}
