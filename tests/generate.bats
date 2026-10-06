@@ -52,3 +52,11 @@ load test_helper
   grep -q "^## D1\\." "${APP}/docs/template-decisions.md"
   ! grep -q "^## D[0-9]" "${APP}/docs/decisions.md"
 }
+
+@test "README is titled with project_name and description and explains updating" {
+  generate --data project_name=my-app --data description="An app"
+
+  [ "$(sed -n 1p "${APP}/README.md")" = "# my-app" ]
+  [ "$(sed -n 3p "${APP}/README.md")" = "An app" ]
+  grep -qF "nix run .#update" "${APP}/README.md"
+}
