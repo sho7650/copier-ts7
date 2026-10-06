@@ -1,0 +1,4 @@
+tasks/
+.direnv/
+result
+.DS_Store
