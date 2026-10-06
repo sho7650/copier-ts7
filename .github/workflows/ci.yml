@@ -1,0 +1,23 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: cachix/install-nix-action@v31
+      - name: Check flake
+        run: nix flake check
+      - name: Lint workflows
+        run: nix develop --command actionlint
+      # Generates a project from HEAD and checks it (docs: template/docs/template-decisions.md D31)
+      - name: Run template tests
+        run: nix develop --command bats tests/

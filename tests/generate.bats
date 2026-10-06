@@ -60,3 +60,9 @@ load test_helper
   [ "$(sed -n 3p "${APP}/README.md")" = "An app" ]
   grep -qF "nix run .#update" "${APP}/README.md"
 }
+
+@test "the generated CI workflow passes actionlint" {
+  generate
+
+  actionlint "${APP}/.github/workflows/ci.yml"
+}
