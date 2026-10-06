@@ -1,0 +1,6 @@
+_subdirectory: template
+
+project_name:
+  type: str
+  help: Package name (npm naming rules; @scope/name is allowed)
+  default: "{{ _folder_name }}"
