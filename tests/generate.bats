@@ -38,3 +38,17 @@ load test_helper
   grep -qxF "author_name: Jane Doe" "${answers}"
   grep -qxF "_src_path: ${REPO_ROOT}" "${answers}"
 }
+
+@test "CLAUDE.md only imports the template conventions" {
+  generate
+
+  [ "$(cat "${APP}/CLAUDE.md")" = "@docs/template-claude.md" ]
+  [ -s "${APP}/docs/template-claude.md" ]
+}
+
+@test "template decisions live in docs/template-decisions.md, leaving docs/decisions.md to the project" {
+  generate
+
+  grep -q "^## D1\\." "${APP}/docs/template-decisions.md"
+  ! grep -q "^## D[0-9]" "${APP}/docs/decisions.md"
+}

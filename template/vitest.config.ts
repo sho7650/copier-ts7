@@ -7,7 +7,7 @@ export default defineConfig({
       provider: "v8",
       include: ["src"],
       exclude: ["src/**/*.test.ts", "src/index.ts"],
-      // テストファーストの担保として初日から強制する (D9)
+      // Enforced from day one to keep tests first (D9)
       thresholds: {
         lines: 80,
         functions: 80,
