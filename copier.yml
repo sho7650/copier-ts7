@@ -4,3 +4,12 @@ project_name:
   type: str
   help: Package name (npm naming rules; @scope/name is allowed)
   default: "{{ _folder_name }}"
+
+description:
+  type: str
+  help: One-line project description (optional)
+  default: ""
+
+author_name:
+  type: str
+  help: Copyright holder for LICENSE and package.json author
