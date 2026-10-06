@@ -4,6 +4,23 @@ project_name:
   type: str
   help: Package name (npm naming rules; @scope/name is allowed)
   default: "{{ _folder_name }}"
+  validator: >-
+    {% if not (project_name | regex_search('^(@[a-z0-9][a-z0-9._-]*/)?[a-z0-9][a-z0-9._-]*$')) %}
+    Use lowercase letters, digits, ".", "_" and "-", starting with a letter or digit (optionally @scope/name).
+    {% elif project_name | length > 214 %}
+    Must be 214 characters or fewer.
+    {% elif project_name in ['node_modules', 'favicon.ico'] %}
+    "{{ project_name }}" is reserved by npm.
+    {#- Top-level names of require('node:module').builtinModules on Node.js 26.10.0.
+        Names with "_", "node:" or a subpath already fail the pattern above. #}
+    {% elif project_name in ['assert', 'async_hooks', 'buffer', 'child_process', 'cluster',
+      'console', 'constants', 'crypto', 'dgram', 'diagnostics_channel', 'dns', 'domain',
+      'events', 'fs', 'http', 'http2', 'https', 'inspector', 'module', 'net', 'os', 'path',
+      'perf_hooks', 'process', 'punycode', 'querystring', 'readline', 'repl', 'stream',
+      'string_decoder', 'sys', 'timers', 'tls', 'trace_events', 'tty', 'url', 'util', 'v8',
+      'vm', 'wasi', 'worker_threads', 'zlib'] %}
+    "{{ project_name }}" is a Node.js core module name.
+    {% endif %}
 
 description:
   type: str
@@ -13,3 +30,4 @@ description:
 author_name:
   type: str
   help: Copyright holder for LICENSE and package.json author
+  validator: "{% if not (author_name | trim) %}Must not be empty.{% endif %}"

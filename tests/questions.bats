@@ -1,0 +1,41 @@
+#!/usr/bin/env bats
+# Seam: `copier copy` with invalid answers → rejected by the question validator,
+# valid ones → accepted.
+
+load test_helper
+
+# Fails unless `generate` with the given arguments is rejected by the validator of $1.
+assert_rejected() {
+  local question="$1"
+  shift
+  run generate "$@"
+  [ "${status}" -ne 0 ] && [[ "${output}" == *"Validation error for question '${question}'"* ]] ||
+    { echo "not rejected by ${question} validator: $*"; return 1; }
+}
+
+@test "project_name rejects names that npm does not accept" {
+  local too_long
+  too_long="$(printf 'a%.0s' $(seq 215))"
+
+  for name in Invalid_Name .hidden _private node_modules favicon.ico "has space" "${too_long}"; do
+    assert_rejected project_name --data project_name="${name}"
+  done
+}
+
+@test "project_name rejects Node.js core module names" {
+  for name in http fs path stream; do
+    assert_rejected project_name --data project_name="${name}"
+  done
+}
+
+@test "project_name accepts scoped names, including a core module name under a scope" {
+  generate --data project_name=@scope/http
+
+  [ "$(json_value package.json .name)" = "@scope/http" ]
+}
+
+@test "author_name rejects an empty or blank answer" {
+  for author in "" "   "; do
+    assert_rejected author_name --data author_name="${author}"
+  done
+}
