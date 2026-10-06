@@ -24,3 +24,9 @@ in_app() {
   (cd "${APP}" && nix flake check)
   in_app pnpm run check
 }
+
+@test "nix run .#update reuses the recorded answers without asking" {
+  run bash -c 'cd "$1" && nix run .#update </dev/null' _ "${APP}"
+
+  [ "${status}" -eq 0 ] || { echo "${output}"; return 1; }
+}

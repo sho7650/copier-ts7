@@ -36,7 +36,7 @@ load test_helper
   grep -qxF "project_name: my-app" "${answers}"
   grep -qxF "description: An app" "${answers}"
   grep -qxF "author_name: Jane Doe" "${answers}"
-  grep -qxF "_src_path: ${REPO_ROOT}" "${answers}"
+  grep -qxF "_src_path: ${TEMPLATE}" "${answers}"
 }
 
 @test "CLAUDE.md only imports the template conventions" {

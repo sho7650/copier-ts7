@@ -22,5 +22,23 @@
           ];
         };
       });
+
+      # copier stays out of the dev shell (docs/template-decisions.md D25)
+      apps = forAllSystems (pkgs: {
+        update = {
+          type = "app";
+          program = pkgs.lib.getExe (
+            pkgs.writeShellApplication {
+              name = "update";
+              runtimeInputs = [
+                pkgs.copier
+                pkgs.git
+              ];
+              text = ''exec copier update --defaults "$@"'';
+            }
+          );
+          meta.description = "Update this project from the copier-ts7 template";
+        };
+      });
     };
 }
