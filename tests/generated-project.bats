@@ -26,7 +26,10 @@ in_app() {
 }
 
 @test "nix run .#update reuses the recorded answers without asking" {
-  run bash -c 'cd "$1" && nix run .#update </dev/null' _ "${APP}"
+  # The project was generated from the snapshot's HEAD, which sorts above the
+  # latest tag. Without --vcs-ref HEAD, copier would update to that tag and
+  # refuse the downgrade.
+  run bash -c 'cd "$1" && nix run .#update -- --vcs-ref HEAD </dev/null' _ "${APP}"
 
   [ "${status}" -eq 0 ] || { echo "${output}"; return 1; }
 }
