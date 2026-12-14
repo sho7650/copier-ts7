@@ -42,13 +42,23 @@ assert_rejected() {
 }
 
 @test "description rejects line breaks and control characters" {
-  for description in $'two\nlines' $'carriage\rreturn' $'tab\there' $'escape\e[31m'; do
+  # The last two are U+0085 (a C1 control) and U+2028 (LINE SEPARATOR), written as UTF-8 bytes.
+  for description in $'two\nlines' $'carriage\rreturn' $'tab\there' $'escape\e[31m' \
+    $'next\xc2\x85line' $'line\xe2\x80\xa8separator'; do
     assert_rejected description --data description="${description}"
   done
 }
 
 @test "author_name rejects line breaks and control characters" {
-  for author in $'Jane Doe\n' $'Jane\nDoe' $'Jane\rDoe' $'Jane\tDoe'; do
+  for author in $'Jane Doe\n' $'Jane\nDoe' $'Jane\rDoe' $'Jane\tDoe' $'Jane\xc2\x85Doe' \
+    $'Jane\xe2\x80\xa9Doe'; do
     assert_rejected author_name --data author_name="${author}"
   done
+}
+
+@test "author_name and description accept letters outside ASCII" {
+  generate --data author_name="José Müller" --data description="日本語の説明"
+
+  [ "$(json_value package.json .author)" = "José Müller" ]
+  [ "$(json_value package.json .description)" = "日本語の説明" ]
 }

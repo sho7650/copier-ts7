@@ -37,8 +37,8 @@ description:
   # One line, like author_name: README and LICENSE render the answers as Markdown and text,
   # where a line break would let an answer add content of its own.
   validator: >-
-    {% if description | regex_search('[\\x00-\\x1f\\x7f]') %}
-    Must be a single line without control characters.
+    {% if description | regex_search('[\\x00-\\x1f\\x7f-\\x9f\\u2028\\u2029]') %}
+    Must be a single line without control characters or line separators.
     {% endif %}
 
 author_name:
@@ -47,6 +47,6 @@ author_name:
   validator: >-
     {% if not (author_name | trim) %}
     Must not be empty.
-    {% elif author_name | regex_search('[\\x00-\\x1f\\x7f]') %}
-    Must be a single line without control characters.
+    {% elif author_name | regex_search('[\\x00-\\x1f\\x7f-\\x9f\\u2028\\u2029]') %}
+    Must be a single line without control characters or line separators.
     {% endif %}
