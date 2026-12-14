@@ -2,3 +2,7 @@ tasks/
 .direnv/
 result
 .DS_Store
+
+.env
+.env.*
+!.env.example

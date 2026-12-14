@@ -3,3 +3,7 @@ coverage/
 .direnv/
 result
 .DS_Store
+
+.env
+.env.*
+!.env.example

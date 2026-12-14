@@ -1,0 +1,3 @@
+# Avoid GHSA-jg5c-8mvg-5wph; remove once nixpkgs ships pnpm >= 12.10.0.
+enableGlobalVirtualStore: false
+minimumReleaseAgeStrict: true
