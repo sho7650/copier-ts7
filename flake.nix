@@ -14,10 +14,16 @@
       forAllSystems = f: nixpkgs.lib.genAttrs systems (system: f nixpkgs.legacyPackages.${system});
     in
     {
+      # The same copier as the generated project's update app (docs/template-decisions.md D25).
+      # Projects whose update app predates it run `nix run github:sho7650/copier-ts7#copier -- update`.
+      packages = forAllSystems (pkgs: {
+        copier = import ./template/nix/copier.nix pkgs;
+      });
+
       devShells = forAllSystems (pkgs: {
         default = pkgs.mkShellNoCC {
           packages = [
-            pkgs.copier
+            (import ./template/nix/copier.nix pkgs)
             pkgs.bats
             pkgs.actionlint
             pkgs.jq

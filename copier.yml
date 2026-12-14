@@ -1,6 +1,6 @@
 _subdirectory: template
-# The version tested in CI (nixpkgs-unstable)
-_min_copier_version: "9.17.1"
+# The first release without GHSA-g3fv-fhjg-54xh; CI tests the copier from template/nix/copier.nix
+_min_copier_version: "9.19.0"
 # Files the generated project owns. Copier leaves them alone on update once they exist.
 _skip_if_exists:
   - README.md
