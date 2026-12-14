@@ -29,7 +29,7 @@ A record of what the [copier-ts7](https://github.com/sho7650/copier-ts7) templat
 - **Decision**: `flake.lock` pins a nixpkgs-unstable commit. The template updates it manually and releases it as a new tag; generated projects receive it through `nix run .#update` and do not run `nix flake update` themselves (D32). Automated weekly updates (Renovate or GitHub Actions) are deferred.
 - **Why**: Day-level freshness is unnecessary, and Nix provides only Node.js and pnpm, so a stale lock carries little risk. Updating the lock in one place keeps the runtime and the tool versions in `package.json` tested together.
 - **Changed**: ts7-template ran `nix flake update` in each project. With Copier, a project-side lock update would conflict with the template's on every update.
-- **Update**: GitHub Actions updates are now handled by Dependabot (D33).
+- **Changed**: GitHub Actions in the template repository are updated by Dependabot (D33); generated projects still take them through `copier update`.
 
 ## D6. No emit; import with `.ts` extensions
 
@@ -168,8 +168,8 @@ A record of what the [copier-ts7](https://github.com/sho7650/copier-ts7) templat
 
 ## D33. Pin GitHub Actions and update them with Dependabot
 
-- **Decision**: Pin every action by full commit SHA with a release-version comment, set checkout's `persist-credentials: false`, and check for GitHub Actions updates weekly with Dependabot in both the template repository and generated projects. npm update automation remains deferred. The template tests require matching action references in the root and generated workflows; apply root Dependabot updates to both.
-- **Why**: Tags can move without a reviewed repository change. SHA pins make action changes reviewable, while Dependabot avoids stale pins. Checkout credentials are unnecessary after fetching the repository. The selected Nix installer action verifies its default installer download against a bundled SHA-256 digest; action pinning alone does not fix every downloaded artifact. Dependabot scans the root `.github/workflows`, so the matching-reference test also keeps the nested template workflow current.
+- **Decision**: Pin every action by full commit SHA with a release-version comment and set checkout's `persist-credentials: false`. Run Dependabot weekly for GitHub Actions only in the template repository. Its PRs update only the root workflow and fail the matching-reference test until a maintainer manually applies the same SHA to `template/.github/workflows/ci.yml` in that PR. Generated projects have no Dependabot configuration and receive action pins through `nix run .#update` (D5). npm update automation remains deferred.
+- **Why**: Tags can move without a reviewed repository change. SHA pins make action changes reviewable, while Dependabot proposes updates for the template repository. Updating template-owned files in generated projects would create conflicts on later template updates, so action pins follow the same delivery path as other template-owned files (D5/D32). Checkout credentials are unnecessary after fetching the repository. The selected Nix installer action verifies its default installer download against a bundled SHA-256 digest; action pinning alone does not fix every downloaded artifact.
 
 ## D34. Harden pnpm resolution in pnpm-workspace.yaml
 
