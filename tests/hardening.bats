@@ -46,15 +46,14 @@ load test_helper
     <(grep 'uses:' "${APP}/.github/workflows/ci.yml")
 }
 
-@test "root and generated Dependabot configurations update only GitHub Actions weekly" {
+@test "only the template repository runs Dependabot for weekly GitHub Actions updates" {
   generate
 
-  local config
-  for config in "${REPO_ROOT}/.github/dependabot.yml" "${APP}/.github/dependabot.yml"; do
-    grep -qxF 'version: 2' "${config}"
-    [ "$(grep -c 'package-ecosystem:' "${config}")" -eq 1 ]
-    grep -qxF '  - package-ecosystem: "github-actions"' "${config}"
-    grep -qxF '    directory: "/"' "${config}"
-    grep -qxF '      interval: "weekly"' "${config}"
-  done
+  local config="${REPO_ROOT}/.github/dependabot.yml"
+  grep -qxF 'version: 2' "${config}"
+  [ "$(grep -c 'package-ecosystem:' "${config}")" -eq 1 ]
+  grep -qxF '  - package-ecosystem: "github-actions"' "${config}"
+  grep -qxF '    directory: "/"' "${config}"
+  grep -qxF '      interval: "weekly"' "${config}"
+  [ ! -e "${APP}/.github/dependabot.yml" ]
 }
