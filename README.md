@@ -41,7 +41,15 @@ nix run .#update
 
 Earlier answers are reused, so nothing is asked. Copier merges the template's changes into the project's files. `README.md`, `LICENSE`, `CLAUDE.md` and `docs/decisions.md` belong to the project and are never overwritten. Each release's changes are described in the [release notes](https://github.com/sho7650/copier-ts7/releases).
 
-Projects generated from v0.1.0 have an update app whose copier is too old for the current template. Update them once with `nix run github:sho7650/copier-ts7#copier -- update --defaults`; after that, `nix run .#update` works again.
+Projects generated from v0.1.0 have an update app whose copier is too old for the current template. Update them once with that template's copier, then commit the result: the new update app needs a file the update adds, and Nix only sees files that Git tracks.
+
+```sh
+nix run github:sho7650/copier-ts7#copier -- update --defaults
+pnpm install && pnpm run check    # after resolving any conflicts
+git add -A && git commit -m "chore: update from copier-ts7"
+```
+
+After that, `nix run .#update` works again.
 
 ## Developing the template
 

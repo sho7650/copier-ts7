@@ -31,6 +31,12 @@ load test_helper
   run bash -c 'cd "$1" && copier update --vcs-ref HEAD --defaults --quiet' _ "${APP}"
 
   [ "${status}" -eq 0 ] || { echo "${output}"; return 1; }
-  [ -f "${APP}/nix/copier.nix" ]
   ! grep -rlE '^(<<<<<<<|>>>>>>>)' "${APP}"
+
+  # As README says: commit the migration, after which the project's own update app works.
+  git -C "${APP}" add -A
+  git -C "${APP}" -c user.name=Test -c user.email=test@example.com commit -q -m "chore: update from copier-ts7"
+  run bash -c 'cd "$1" && nix run .#update -- --version' _ "${APP}"
+  [ "${status}" -eq 0 ] || { echo "${output}"; return 1; }
+  assert_patched_copier "${lines[-1]}"
 }

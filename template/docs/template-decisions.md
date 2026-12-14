@@ -129,7 +129,7 @@ A record of what the [copier-ts7](https://github.com/sho7650/copier-ts7) templat
 
 - **Decision**: The generated flake exposes `apps.update`, which runs `copier update --defaults "$@"` with copier from `nix/copier.nix`. copier is not in the dev shell. `nix/copier.nix` takes copier from the same nixpkgs as the dev shell, except that while nixpkgs ships a release affected by GHSA-g3fv-fhjg-54xh (9.14.0 to 9.18.x) it builds 9.19.1 from source. The template repository's dev shell and its `packages.copier` use the same file, and `_min_copier_version` is 9.19.0.
 - **Why**: copier's closure is about 1.6 GiB on aarch64-darwin; keeping it out of the dev shell keeps `direnv allow` and CI light. `--defaults` reuses the recorded answers so updates ask nothing, and new questions take their defaults. `"$@"` passes options such as `--vcs-ref`. Building copier departs from using tools as nixpkgs ships them, so the file checks the nixpkgs version and stops overriding by itself once nixpkgs has a fixed release. One file keeps the template's tests on the copier that projects run.
-- **Changed**: Until v0.1.0 the update app used `pkgs.copier` directly. Projects generated from v0.1.0 have an affected copier that `_min_copier_version` refuses, so they update once with `nix run github:sho7650/copier-ts7#copier -- update --defaults`.
+- **Changed**: Until v0.1.0 the update app used `pkgs.copier` directly. Projects generated from v0.1.0 have an affected copier that `_min_copier_version` refuses, so they update once with `nix run github:sho7650/copier-ts7#copier -- update --defaults` and commit the result before using `nix run .#update` again.
 
 ## D26. Versioning: tags from v0.1.0
 
