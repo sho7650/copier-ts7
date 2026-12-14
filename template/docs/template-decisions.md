@@ -29,6 +29,7 @@ A record of what the [copier-ts7](https://github.com/sho7650/copier-ts7) templat
 - **Decision**: `flake.lock` pins a nixpkgs-unstable commit. The template updates it manually and releases it as a new tag; generated projects receive it through `nix run .#update` and do not run `nix flake update` themselves (D32). Automated weekly updates (Renovate or GitHub Actions) are deferred.
 - **Why**: Day-level freshness is unnecessary, and Nix provides only Node.js and pnpm, so a stale lock carries little risk. Updating the lock in one place keeps the runtime and the tool versions in `package.json` tested together.
 - **Changed**: ts7-template ran `nix flake update` in each project. With Copier, a project-side lock update would conflict with the template's on every update.
+- **Update**: GitHub Actions updates are now handled by Dependabot (D33).
 
 ## D6. No emit; import with `.ts` extensions
 
@@ -102,7 +103,7 @@ A record of what the [copier-ts7](https://github.com/sho7650/copier-ts7) templat
 
 ## D20. CI: GitHub Actions with upstream Nix on Ubuntu
 
-- **Decision**: `.github/workflows/ci.yml` runs on pushes to `main` and on pull requests, on `ubuntu-latest` only, with `permissions: contents: read`. Steps: `actions/checkout@v7` → `cachix/install-nix-action@v31` → `nix flake check` → `nix develop --command pnpm install --frozen-lockfile` → `nix develop --command pnpm run check`. No extra caching. Actions are pinned by major tag. Automated dependency updates (Dependabot / Renovate) are deferred along with D5.
+- **Decision**: `.github/workflows/ci.yml` runs on pushes to `main` and on pull requests, on `ubuntu-latest` only, with `permissions: contents: read`. Steps: `actions/checkout` → `cachix/install-nix-action` → `nix flake check` → `nix develop --command pnpm install --frozen-lockfile` → `nix develop --command pnpm run check`. No extra caching. Actions are pinned by full commit SHA, updated by Dependabot (D33).
 - **Why**: `cachix/install-nix-action` installs upstream Nix, matching local development; `DeterminateSystems/nix-installer-action` installs Determinate Nix by default and calls upstream Nix "not a supported configuration". macOS runners are expensive and `aarch64-darwin` is covered locally. Node.js and pnpm come from cache.nixos.org quickly enough that extra caching is not worth the complexity yet.
 
 ## D21. Public template: MIT license, no Intel Mac support
@@ -164,3 +165,18 @@ A record of what the [copier-ts7](https://github.com/sho7650/copier-ts7) templat
 
 - **Decision**: Each tag has release notes on GitHub Releases. `flake.lock` belongs to the template, and projects take runtime updates through `nix run .#update` (D5).
 - **Why**: One place to read what an update brings before running it.
+
+## D33. Pin GitHub Actions and update them with Dependabot
+
+- **Decision**: Pin every action by full commit SHA with a release-version comment, set checkout's `persist-credentials: false`, and check for GitHub Actions updates weekly with Dependabot in both the template repository and generated projects. npm update automation remains deferred. The template tests require matching action references in the root and generated workflows; apply root Dependabot updates to both.
+- **Why**: Tags can move without a reviewed repository change. SHA pins make action changes reviewable, while Dependabot avoids stale pins. Checkout credentials are unnecessary after fetching the repository. The selected Nix installer action verifies its default installer download against a bundled SHA-256 digest; action pinning alone does not fix every downloaded artifact. Dependabot scans the root `.github/workflows`, so the matching-reference test also keeps the nested template workflow current.
+
+## D34. Harden pnpm resolution in pnpm-workspace.yaml
+
+- **Decision**: Keep the single-package layout (D4), with `enableGlobalVirtualStore: false` and `minimumReleaseAgeStrict: true` in `pnpm-workspace.yaml`. Keep pnpm 12's default `minimumReleaseAge` of 1440 minutes. Remove the global virtual store workaround once nixpkgs ships pnpm >= 12.10.0; do not override pnpm.
+- **Why**: Disabling the global virtual store avoids the vulnerable configuration in GHSA-jg5c-8mvg-5wph while waiting for nixpkgs to supply the fix. Strict release-age checking fails resolution when no sufficiently old version satisfies the requested range, rather than falling back to a newly published version. The settings file also works for a single package and does not introduce a monorepo.
+
+## D35. Ignore local environment secrets
+
+- **Decision**: Ignore `.env` and `.env.*` in both repositories, with `!.env.example` as an exception. Keep `.envrc` tracked.
+- **Why**: Initial setup uses `git add -A`, which could otherwise commit local credentials. An example file can document environment variable names without secrets, while `.envrc` continues to load the Nix environment.
