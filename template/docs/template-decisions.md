@@ -12,7 +12,7 @@ A record of what the [copier-ts7](https://github.com/sho7650/copier-ts7) templat
 ## D2. Runtime: Node.js 26
 
 - **Decision**: Use `nodejs_26` from nixpkgs-unstable.
-- **Why**: Node.js 26 is scheduled to enter LTS in late October 2026, so stability is a small concern, and it matches the goal of tracking current features.
+- **Why**: Node.js 26 has been an LTS release since 2026-10-28 (maintenance from 2027-10, end of life 2029-04), so stability is a small concern, and it matches the goal of tracking current features.
 
 ## D3. Formatter: oxfmt
 

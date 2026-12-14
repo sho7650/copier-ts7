@@ -19,7 +19,7 @@ project_name:
     Must be 214 characters or fewer.
     {% elif project_name in ['node_modules', 'favicon.ico'] %}
     "{{ project_name }}" is reserved by npm.
-    {#- Top-level names of require('node:module').builtinModules on Node.js 26.10.0.
+    {#- Top-level names of require('node:module').builtinModules on Node.js 26.14.0.
         Names with "_", "node:" or a subpath already fail the pattern above. #}
     {% elif project_name in ['assert', 'async_hooks', 'buffer', 'child_process', 'cluster',
       'console', 'constants', 'crypto', 'dgram', 'diagnostics_channel', 'dns', 'domain',
