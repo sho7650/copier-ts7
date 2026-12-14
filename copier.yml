@@ -13,7 +13,7 @@ project_name:
   help: Package name (npm naming rules; @scope/name is allowed)
   default: "{{ _folder_name }}"
   validator: >-
-    {% if not (project_name | regex_search('^(@[a-z0-9][a-z0-9._-]*/)?[a-z0-9][a-z0-9._-]*$')) %}
+    {% if not (project_name | regex_search('\\A(@[a-z0-9][a-z0-9._-]*/)?[a-z0-9][a-z0-9._-]*\\Z')) %}
     Use lowercase letters, digits, ".", "_" and "-", starting with a letter or digit (optionally @scope/name).
     {% elif project_name | length > 214 %}
     Must be 214 characters or fewer.
@@ -34,8 +34,19 @@ description:
   type: str
   help: One-line project description (optional)
   default: ""
+  # One line, like author_name: README and LICENSE render the answers as Markdown and text,
+  # where a line break would let an answer add content of its own.
+  validator: >-
+    {% if description | regex_search('[\\x00-\\x1f\\x7f]') %}
+    Must be a single line without control characters.
+    {% endif %}
 
 author_name:
   type: str
   help: Copyright holder for LICENSE and package.json author
-  validator: "{% if not (author_name | trim) %}Must not be empty.{% endif %}"
+  validator: >-
+    {% if not (author_name | trim) %}
+    Must not be empty.
+    {% elif author_name | regex_search('[\\x00-\\x1f\\x7f]') %}
+    Must be a single line without control characters.
+    {% endif %}

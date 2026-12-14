@@ -117,8 +117,8 @@ A record of what the [copier-ts7](https://github.com/sho7650/copier-ts7) templat
 
 ## D23. Questions: project_name, description, author_name
 
-- **Decision**: `project_name` defaults to the folder name and must be a valid npm package name (scoped names allowed; names reserved by npm and Node.js core module names rejected). `description` is optional. `author_name` is required and has no default. Answers are written to JSON with `tojson`.
-- **Why**: The fewest inputs that make the project its own. Reading `git config user.name` as a default would need `--trust` (D24). Validating early avoids a project that `pnpm` refuses later.
+- **Decision**: `project_name` defaults to the folder name and must be a valid npm package name (scoped names allowed; names reserved by npm and Node.js core module names rejected). `description` is optional. `author_name` is required and has no default. `description` and `author_name` must be one line without control characters, and `project_name` must match as a whole, so a trailing line break is rejected too. Answers are written to JSON with `tojson`.
+- **Why**: The fewest inputs that make the project its own. Reading `git config user.name` as a default would need `--trust` (D24). Validating early avoids a project that `pnpm` refuses later. README and LICENSE render `description` and `author_name` as plain text, where `tojson` does not apply; a line break there would let an answer add lines of its own.
 
 ## D24. No features that need `--trust`
 

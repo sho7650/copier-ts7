@@ -9,8 +9,8 @@ load test_helper
   [ "$(json_value package.json .name)" = "my-app" ]
 }
 
-@test "package.json description keeps quotes, backslashes and newlines" {
-  local description=$'Say "hi" \\ to\nthe world'
+@test "package.json description keeps quotes and backslashes" {
+  local description=$'Say "hi" \\ to the world'
 
   generate --data description="${description}"
 
