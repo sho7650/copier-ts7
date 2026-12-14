@@ -33,3 +33,10 @@ in_app() {
 
   [ "${status}" -eq 0 ] || { echo "${output}"; return 1; }
 }
+
+@test "nix run .#update runs a copier not affected by GHSA-g3fv-fhjg-54xh" {
+  run bash -c 'cd "$1" && nix run .#update -- --version' _ "${APP}"
+
+  [ "${status}" -eq 0 ] || { echo "${output}"; return 1; }
+  assert_patched_copier "${lines[-1]}"
+}

@@ -12,7 +12,7 @@ A record of what the [copier-ts7](https://github.com/sho7650/copier-ts7) templat
 ## D2. Runtime: Node.js 26
 
 - **Decision**: Use `nodejs_26` from nixpkgs-unstable.
-- **Why**: Node.js 26 is scheduled to enter LTS in late October 2026, so stability is a small concern, and it matches the goal of tracking current features.
+- **Why**: Node.js 26 has been an LTS release since 2026-10-28 (maintenance from 2027-10, end of life 2029-04), so stability is a small concern, and it matches the goal of tracking current features.
 
 ## D3. Formatter: oxfmt
 
@@ -118,8 +118,8 @@ A record of what the [copier-ts7](https://github.com/sho7650/copier-ts7) templat
 
 ## D23. Questions: project_name, description, author_name
 
-- **Decision**: `project_name` defaults to the folder name and must be a valid npm package name (scoped names allowed; names reserved by npm and Node.js core module names rejected). `description` is optional. `author_name` is required and has no default. Answers are written to JSON with `tojson`.
-- **Why**: The fewest inputs that make the project its own. Reading `git config user.name` as a default would need `--trust` (D24). Validating early avoids a project that `pnpm` refuses later.
+- **Decision**: `project_name` defaults to the folder name and must be a valid npm package name (scoped names allowed; names reserved by npm and Node.js core module names rejected). `description` is optional. `author_name` is required and has no default. `description` and `author_name` must be one line without control characters, and `project_name` must match as a whole, so a trailing line break is rejected too. Answers are written to JSON with `tojson`.
+- **Why**: The fewest inputs that make the project its own. Reading `git config user.name` as a default would need `--trust` (D24). Validating early avoids a project that `pnpm` refuses later. README and LICENSE render `description` and `author_name` as plain text, where `tojson` does not apply; a line break there would let an answer add lines of its own.
 
 ## D24. No features that need `--trust`
 
@@ -128,8 +128,9 @@ A record of what the [copier-ts7](https://github.com/sho7650/copier-ts7) templat
 
 ## D25. copier is run through `nix run .#update`, not the dev shell
 
-- **Decision**: The generated flake exposes `apps.update`, which runs `copier update --defaults "$@"` with copier from the same nixpkgs as the dev shell. copier is not in the dev shell.
-- **Why**: copier's closure is about 1.6 GiB on aarch64-darwin; keeping it out of the dev shell keeps `direnv allow` and CI light. `--defaults` reuses the recorded answers so updates ask nothing, and new questions take their defaults. `"$@"` passes options such as `--vcs-ref`.
+- **Decision**: The generated flake exposes `apps.update`, which runs `copier update --defaults "$@"` with copier from `nix/copier.nix`. copier is not in the dev shell. `nix/copier.nix` takes copier from the same nixpkgs as the dev shell, except that while nixpkgs ships a release affected by GHSA-g3fv-fhjg-54xh (9.14.0 to 9.18.x) it builds 9.19.1 from source. The template repository's dev shell and its `packages.copier` use the same file, and `_min_copier_version` is 9.19.0.
+- **Why**: copier's closure is about 1.6 GiB on aarch64-darwin; keeping it out of the dev shell keeps `direnv allow` and CI light. `--defaults` reuses the recorded answers so updates ask nothing, and new questions take their defaults. `"$@"` passes options such as `--vcs-ref`. Building copier departs from using tools as nixpkgs ships them, so the file checks the nixpkgs version and stops overriding by itself once nixpkgs has a fixed release. One file keeps the template's tests on the copier that projects run.
+- **Changed**: Until v0.1.0 the update app used `pkgs.copier` directly. Projects generated from v0.1.0 have an affected copier that `_min_copier_version` refuses, so they update once with `nix run github:sho7650/copier-ts7#copier -- update --defaults` and commit the result before using `nix run .#update` again.
 
 ## D26. Versioning: tags from v0.1.0
 

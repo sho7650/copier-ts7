@@ -14,7 +14,7 @@ Supported systems: `aarch64-darwin`, `aarch64-linux`, `x86_64-linux`.
 ## Create a project
 
 ```sh
-nix run nixpkgs#copier -- copy gh:sho7650/copier-ts7 my-app
+nix run github:sho7650/copier-ts7#copier -- copy gh:sho7650/copier-ts7 my-app
 cd my-app && direnv allow
 pnpm install          # creates pnpm-lock.yaml
 git init -b main && git add -A && git commit -m "chore: initial commit from copier-ts7"
@@ -23,13 +23,13 @@ pnpm run check
 
 Copier asks for:
 
-| Question       | Default         | Notes                                                                 |
-| -------------- | --------------- | --------------------------------------------------------------------- |
-| `project_name` | the folder name | npm package name rules; `@scope/name` is allowed                      |
-| `description`  | empty           | optional                                                              |
-| `author_name`  | none (required) | copyright holder in `LICENSE` and `author` in `package.json`          |
+| Question       | Default         | Notes                                                                  |
+| -------------- | --------------- | ---------------------------------------------------------------------- |
+| `project_name` | the folder name | npm package name rules; `@scope/name` is allowed                       |
+| `description`  | empty           | optional; one line                                                     |
+| `author_name`  | none (required) | one line; copyright holder in `LICENSE` and `author` in `package.json` |
 
-No `--trust` is needed: the template runs no tasks, migrations or Jinja extensions.
+The template needs copier 9.19.0 or later; `#copier` above is that copier, the same one generated projects use to update. No `--trust` is needed: the template runs no tasks, migrations or Jinja extensions.
 
 ## Update a project
 
@@ -40,6 +40,16 @@ nix run .#update
 ```
 
 Earlier answers are reused, so nothing is asked. Copier merges the template's changes into the project's files. `README.md`, `LICENSE`, `CLAUDE.md` and `docs/decisions.md` belong to the project and are never overwritten. Each release's changes are described in the [release notes](https://github.com/sho7650/copier-ts7/releases).
+
+Projects generated from v0.1.0 have an update app whose copier is too old for the current template. Update them once with that template's copier, then commit the result: the new update app needs a file the update adds, and Nix only sees files that Git tracks.
+
+```sh
+nix run github:sho7650/copier-ts7#copier -- update --defaults
+pnpm install && pnpm run check    # after resolving any conflicts
+git add -A && git commit -m "chore: update from copier-ts7"
+```
+
+After that, `nix run .#update` works again.
 
 ## Developing the template
 

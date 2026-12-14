@@ -31,7 +31,7 @@
             pkgs.writeShellApplication {
               name = "update";
               runtimeInputs = [
-                pkgs.copier
+                (import ./nix/copier.nix pkgs)
                 pkgs.git
               ];
               text = ''exec copier update --defaults "$@"'';
